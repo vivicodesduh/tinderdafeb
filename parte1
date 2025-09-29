@@ -1,0 +1,220 @@
+import React, { useState, useRef } from "react";
+
+interface Idea {
+  id: number;
+  title: string;
+  description: string;
+  img: string;
+  color: string;
+}
+
+const ideas: Idea[] = [
+  {
+    id: 1,
+    title: "REDES SOCIAIS DA FEB: AIJ",
+    description:
+      "Planejar e elaborar posts, Design de posts e identidade visual",
+    img: "https://images.unsplash.com/photo-1511367461985-9f8a3b0e8b0b",
+    color: "#FF6B6B",
+  },
+  {
+    id: 2,
+    title: "BRINQUEDOTECA",
+    description:
+      "Cuidar e brincar com as crianças enquanto os pais estão em cursos e palestras",
+    img: "https://images.unsplash.com/photo-1518709268803-7e9e1e8b9b8b",
+    color: "#FFD93D",
+  },
+  {
+    id: 3,
+    title: "BIBLIOTECA",
+    description: "Guardar, organizar e registrar empréstimos de livros",
+    img: "https://images.unsplash.com/photo-1506748686218-5d4d5a4b2b2b",
+    color: "#6BCB77",
+  },
+  {
+    id: 4,
+    title: "MATERIAL DIDÁTICO",
+    description:
+      "Confeccionar materiais (jogos, lembrancinhas, bonecos, ilustrações etc) para apoio à evangelização",
+    img: "https://images.unsplash.com/photo-1517430816045-df4b7de5f3b4",
+    color: "#4D96FF",
+  },
+  {
+    id: 5,
+    title: "NÚCLEO GUILLON RIBEIRO",
+    description:
+      "Ajudar na evangelização, na música, na fila do passe e no almoço",
+    img: "https://images.unsplash.com/photo-1506748686218-5d4d5a4b2b2b",
+    color: "#FF6EC7",
+  },
+  {
+    id: 6,
+    title: "ACOLHIMENTO DO PASSE",
+    description: "Acolher e entregar mensagens antes da palestra e do passe",
+    img: "https://images.unsplash.com/photo-1511367461985-9f8a3b0e8b0b",
+    color: "#FF9F1C",
+  },
+  {
+    id: 7,
+    title: "CANTO DO JOVEM",
+    description:
+      "Dar oficinas sobre habilidades que queira compartilhar, Cantar e tocar instrumentos, compor músicas, dar oficinas de como tocar instrumentos",
+    img: "https://images.unsplash.com/photo-1518709268803-7e9e1e8b9b8b",
+    color: "#6A4C93",
+  },
+  {
+    id: 8,
+    title: "EVANGELIZAÇÃO DA INFÂNCIA",
+    description: "Ajudar na evangelização, no Recanto Infantil e na secretaria",
+    img: "https://images.unsplash.com/photo-1506748686218-5d4d5a4b2b2b",
+    color: "#00B4D8",
+  },
+  {
+    id: 9,
+    title: "PERNOITE DA INFÂNCIA",
+    description: "Auxiliar na cozinha, no alojamento e na segurança",
+    img: "https://images.unsplash.com/photo-1517430816045-df4b7de5f3b4",
+    color: "#FF3C38",
+  },
+  {
+    id: 10,
+    title: "CFN (CONSELHO FEDERATIVO NACIONAL)",
+    description:
+      "Auxiliar as equipes de cozinha, alojamento, secretaria, recepção e mídia",
+    img: "https://images.unsplash.com/photo-1517430816045-df4b7de5f3b4",
+    color: "#00CC99",
+  },
+];
+
+export default function App() {
+  const [index, setIndex] = useState(0);
+  const [liked, setLiked] = useState<Idea[]>([]);
+  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState(false);
+  const startPos = useRef<{ x: number; y: number } | null>(null);
+  const [animate, setAnimate] = useState(false);
+
+  const handleMouseDown = (e: React.MouseEvent) => {
+    startPos.current = { x: e.clientX, y: e.clientY };
+    setIsDragging(true);
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!startPos.current || !isDragging) return;
+    const dx = e.clientX - startPos.current.x;
+    const dy = e.clientY - startPos.current.y;
+    setDragOffset({ x: dx, y: dy });
+  };
+
+  const handleMouseUp = () => {
+    if (dragOffset.x > 100) {
+      swipe("right");
+    } else if (dragOffset.x < -100) {
+      swipe("left");
+    } else {
+      setDragOffset({ x: 0, y: 0 });
+    }
+    setIsDragging(false);
+    startPos.current = null;
+  };
+
+  const swipe = (direction: "left" | "right") => {
+    setAnimate(true);
+    setTimeout(() => {
+      if (direction === "right") setLiked([...liked, ideas[index]]);
+      setIndex(index + 1);
+      setDragOffset({ x: 0, y: 0 });
+      setAnimate(false);
+    }, 300);
+  };
+
+  const handleButtonClick = (direction: "left" | "right") => swipe(direction);
+
+  if (index >= ideas.length) {
+    return (
+      <div style={{ textAlign: "center", marginTop: "50px" }}>
+        <h2>Fim das ideias!</h2>
+        {liked.length > 0 && (
+          <div>
+            <h3>Você curtiu:</h3>
+            <ul>
+              {liked.map((idea) => (
+                <li key={idea.id}>{idea.title}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  const currentIdea = ideas[index];
+
+  return (
+    <div style={{ textAlign: "center", marginTop: "50px" }}>
+      <div
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseUp={handleMouseUp}
+        style={{
+          width: "300px",
+          height: "400px",
+          margin: "0 auto",
+          borderRadius: "15px",
+          backgroundColor: currentIdea.color,
+          backgroundImage: `url(${currentIdea.img})`,
+          backgroundBlendMode: "overlay",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          color: "#fff",
+          padding: "20px",
+          boxShadow: "0 10px 20px rgba(0,0,0,0.3)",
+          cursor: "grab",
+          transform: `translate(${dragOffset.x}px, ${dragOffset.y}px) rotate(${
+            dragOffset.x / 20
+          }deg) scale(${animate ? 0.8 : 1})`,
+          transition: isDragging ? "none" : "transform 0.3s ease",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "flex-end",
+          textShadow: "0 2px 8px rgba(0,0,0,0.7)",
+          position: "relative",
+        }}
+      >
+        {/* Sobreposição escura */}
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            width: "100%",
+            height: "100%",
+            backgroundColor: "rgba(0,0,0,0.4)",
+            borderRadius: "15px",
+          }}
+        />
+        {/* Conteúdo do card */}
+        <div style={{ position: "relative", zIndex: 1 }}>
+          <h2 style={{ margin: 0 }}>{currentIdea.title}</h2>
+          <p style={{ margin: "5px 0" }}>{currentIdea.description}</p>
+        </div>
+      </div>
+
+      <div style={{ marginTop: "20px" }}>
+        <button
+          onClick={() => handleButtonClick("left")}
+          style={{ marginRight: "10px", padding: "10px 20px" }}
+        >
+          ❌ Não gostei
+        </button>
+        <button
+          onClick={() => handleButtonClick("right")}
+          style={{ padding: "10px 20px" }}
+        >
+          ✅ Gostei
+        </button>
+      </div>
+    </div>
+  );
+}
